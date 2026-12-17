@@ -1,0 +1,58 @@
+--- official-14.2.0/org/jlab/rec/alert/AI/GNNPrediction.java
++++ test6-corrected/org/jlab/rec/alert/AI/GNNPrediction.java
+@@ -79,11 +79,12 @@
+         return out;
+     }
+ 
+-    /** One {@link AHDCCluster} per superlayer built from two {@link PreCluster}s (one
+-     *  per layer within the superlayer). Using real PreClusters — instead of the
+-     *  3-arg {@code AHDCCluster(x,y,z)} constructor — keeps
+-     *  {@code Track.generateHitList()} and {@code DocaClusterRefiner}'s stereo
+-     *  pairing working for GNN-discovered tracks just like they do for MLP tracks.
++    /** Build clusters with the opposite-stereo layer slots used by the official
++     *  AHDCClusterFinder. GNN inference and connected-component membership are
++     *  unchanged. This isolated test correction changes a complete component
++     *  from five superlayer groups to four stereo groups. Missing partners use
++     *  the existing native single-precluster constructor; they do not acquire
++     *  a measured stereo-z constraint.
+      */
+     private static ArrayList<AHDCCluster> buildSuperlayerClusters(List<Hit> hits) {
+         // Feed the track's hits through the same preclustering the MLP path uses.
+@@ -105,22 +106,25 @@
+             if (layerIdx < 0 || layerIdx > 1) continue;
+             PreCluster[] slot = bySuperlayer.computeIfAbsent(sl, k -> new PreCluster[2]);
+             PreCluster prev = slot[layerIdx];
+-            if (prev == null || pc.get_Num_wire() > prev.get_Num_wire()) slot[layerIdx] = pc;
++            if (prev == null || pc.get_hits_list().size() > prev.get_hits_list().size()) slot[layerIdx] = pc;
+         }
+ 
+         ArrayList<AHDCCluster> clusters = new ArrayList<>();
+-        // Iterate superlayers in ascending order to keep downstream output stable.
+-        // If both stereo layers have a PreCluster, pair them (full stereo cluster).
+-        // If only one has hits, use the single-layer AHDCCluster(PreCluster) ctor —
+-        // DocaClusterRefiner handles PreClusters_list.size() != 2 with a
+-        // degenerate DocaCluster fallback, so the helix fit still runs.
+-        for (int sl = 1; sl <= 5; sl++) {
+-            PreCluster[] slot = bySuperlayer.get(sl);
+-            if (slot == null) continue;
+-            if (slot[0] != null && slot[1] != null) {
+-                clusters.add(new AHDCCluster(slot[0], slot[1]));
++        // Existing official AHDCClusterFinder layer-pair policy, with no new
++        // distance cut or component-selection rule. Each selected precluster
++        // appears in one slot and is retained once, including an unpaired one.
++        final int[][] stereoPairs = {
++            {1, 1, 2, 1}, {2, 2, 3, 1}, {3, 2, 4, 1}, {4, 2, 5, 1}
++        };
++        for (int[] pair : stereoPairs) {
++            PreCluster[] innerSlot = bySuperlayer.get(pair[0]);
++            PreCluster[] outerSlot = bySuperlayer.get(pair[2]);
++            PreCluster inner = innerSlot == null ? null : innerSlot[pair[1] - 1];
++            PreCluster outer = outerSlot == null ? null : outerSlot[pair[3] - 1];
++            if (inner != null && outer != null) {
++                clusters.add(new AHDCCluster(inner, outer));
+             } else {
+-                PreCluster single = (slot[0] != null) ? slot[0] : slot[1];
++                PreCluster single = inner != null ? inner : outer;
+                 if (single != null) clusters.add(new AHDCCluster(single));
+             }
+         }

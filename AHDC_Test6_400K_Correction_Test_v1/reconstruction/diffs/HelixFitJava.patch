@@ -1,0 +1,149 @@
+--- official-14.2.0/org/jlab/rec/ahdc/HelixFit/HelixFitJava.java
++++ test6-corrected/org/jlab/rec/ahdc/HelixFit/HelixFitJava.java
+@@ -206,12 +206,20 @@
+ 
+ 
+ 	  //-------------------------------------------------------------------------
+-	  void rwfthc(int npt,                      double rf[],
++	  // Compatibility entry point. Java scalar arguments cannot carry outputs.
++	  void rwfthc(int npt, double rf[], double pf[], double wfi[],
++	      double zf[], double wzf[], int iopt, double vv0[], double ee0[],
++	      double ch2ph, double ch2z, double del[], double delz[]) {
++	      rwfthc(npt, rf, pf, wfi, zf, wzf, iopt, vv0, ee0,
++	          new double[2], del, delz);
++	  }
++
++	  private void rwfthc(int npt,                      double rf[],
+ 	    double pf[],  double wfi[],  
+ 	    double zf[],  double wzf[],  
+ 	    int iopt, 
+ 
+-	    double vv0[],  double ee0[],    double ch2ph,  double ch2z,
++	    double vv0[],  double ee0[],    double chi2Out[],
+ 	    double del[],   double delz[])
+ 
+ 
+@@ -261,13 +269,15 @@
+ 
+ 
+ 	  {
++            double ch2ph = 0.0, ch2z = 0.0;
++            try {
+             int ITMAX = 15;    
+             int IOWRIT = 6;
+             double EPS    = (double)1.0e-16;   
+             double ONEPI = (double)3.1415927;  
+             double PI =   (double)3.1415927; 
+             double TWOPI = (double)6.2831854;
+-            double PIBY2 = (double)1.57074635;
++            double PIBY2 = Math.PI / 2.0;
+             int MAX_HITS_ON_CHAIN = 200;
+ 
+ 	    double[]   sp2 = new double[MAX_HITS_ON_CHAIN],  vv1 = new double[5];
+@@ -663,6 +673,10 @@
+ 
+ 	    if (chi1 < chi2_here) { for(i=0; i<5; i++) vv0[i] = vv1[i]; }
+ 	    return;
++            } finally {
++                chi2Out[0] = ch2ph;
++                chi2Out[1] = ch2z;
++            }
+ 	  }
+ 	  
+ 	  void CorrHelixRPhi(double Rho, double Phi)
+@@ -816,11 +830,8 @@
+ 	    {// r,phi,z coordinate
+ 
+ 	      rf[jj] = Math.sqrt(Math.pow(szPos[jj][0],2)+Math.pow(szPos[jj][1],2));
+-	      pf[jj] = Math.atan(szPos[jj][1]/szPos[jj][0]); //phi angle
+-	      if(szPos[jj][1]>0 && szPos[jj][0]<0) pf[jj] +=PI;
+-	      if(szPos[jj][1]<0 && szPos[jj][0]<0) pf[jj] +=PI;
+-	      if(szPos[jj][1]<0 && szPos[jj][0]>0) pf[jj] +=2*PI;
+-	      if(pf[jj]>2*PI)    pf[jj] -=2*PI;
++	      pf[jj] = Math.atan2(szPos[jj][1], szPos[jj][0]); // phi in [-pi,pi]
++	      if (pf[jj] < 0.0) pf[jj] += 2*PI;
+ 	      zf[jj] = szPos[jj][2];
+ 	      wfi[jj]= 1.0;
+ 	      wzf[jj]= 1.0;
+@@ -838,7 +849,9 @@
+ 	    }
+ 	    iopt=1; /* tells rwfthl what kind of fit to do */
+ 
+-	    rwfthc(npt,rf,pf,wfi,zf,wzf,iopt,vv0,ee0,ch2ph,ch2z,del,delz);
++	    double[] chi2Out = new double[2];
++	    rwfthc(npt,rf,pf,wfi,zf,wzf,iopt,vv0,ee0,chi2Out,del,delz);
++	    ch2ph = chi2Out[0]; ch2z = chi2Out[1];
+ 	    /*
+ 	    OUTPUT:      VV0 = 1/R*CHARGE   POS. IF CLOCKWISE
+ 	    C                  TAN(LAMBDA)  {=DZ/DS}TAN(ANGLE TO X,Y PLANE)
+@@ -912,12 +925,8 @@
+ 		for (jj = 0; jj < npt; jj++) {
+ 			// r,phi,z coordinate
+ 			rf[jj] = Math.sqrt(szPos[jj][0]*szPos[jj][0] + szPos[jj][1]*szPos[jj][1]);
+-			pf[jj] = Math.atan(szPos[jj][1]/szPos[jj][0]); //phi angle
+-
+-			if (szPos[jj][1] > 0 && szPos[jj][0] < 0) pf[jj] += PI;
+-			if (szPos[jj][1] < 0 && szPos[jj][0] < 0) pf[jj] += PI;
+-			if (szPos[jj][1] < 0 && szPos[jj][0] > 0) pf[jj] += 2*PI;
+-			if (pf[jj] > 2*PI) pf[jj] -= 2*PI;
++			pf[jj] = Math.atan2(szPos[jj][1], szPos[jj][0]); // phi in [-pi,pi]
++	      if (pf[jj] < 0.0) pf[jj] += 2*PI;
+ 
+ 			zf[jj] = szPos[jj][2];
+ 
+@@ -940,7 +949,9 @@
+ 		}
+ 
+ 		iopt = 1;
+-		rwfthc(npt, rf, pf, wfi, zf, wzf, iopt, vv0, ee0, ch2ph, ch2z, del, delz);
++		double[] chi2Out = new double[2];
++		rwfthc(npt, rf, pf, wfi, zf, wzf, iopt, vv0, ee0, chi2Out, del, delz);
++		ch2ph = chi2Out[0]; ch2z = chi2Out[1];
+ 
+ 		// --- same reconstruction as original helix_fit ---
+ 		Rho  = 1.0 / vv0[0];
+@@ -1118,7 +1129,7 @@
+ 				szPos[i][1] = dc.get_Y();
+ 				szPos[i][2] = dc.get_Z();
+ 			}
+-			return helix_fit_weighted(n, szPos, null, fit_track_to_beamline);
++			return HelixFitWeighted(n, szPos, null, fit_track_to_beamline);
+ 		}
+ 
+ 		// sort layers to get inner/outer and in-between
+@@ -1140,7 +1151,7 @@
+ 				szPos[i][1] = dc.get_Y();
+ 				szPos[i][2] = dc.get_Z();
+ 			}
+-			return helix_fit_weighted(n, szPos, null, fit_track_to_beamline);
++			return HelixFitWeighted(n, szPos, null, fit_track_to_beamline);
+ 		}
+ 
+ 		// ---------------------- scan all (inner, outer) combinations ----------------------
+@@ -1243,7 +1254,7 @@
+ 				szPos[i][1] = dc.get_Y();
+ 				szPos[i][2] = dc.get_Z();
+ 			}
+-			return helix_fit_weighted(n, szPos, null, fit_track_to_beamline);
++			return HelixFitWeighted(n, szPos, null, fit_track_to_beamline);
+ 		}
+ 
+ 		// ----------------------  4 points from best combination，then use original helix_fit ----------------------
+@@ -1271,8 +1282,7 @@
+             
+ 	    HelixFitObject h = helix_fit_weighted(nPoints, szPosSel, null, fit_track_to_beamline);
+ 	    h.set_Chi2(bestChi2);
+-		double path = computePathFromHelix(h, 30.0, 70.0);
+-		h.set_path(path);
++
+ 	    Phi_deg=Math.toDegrees(h.get_Phi());
+             if(Phi_deg >= 180){
+                 Phi_deg -= 360;
+@@ -1283,6 +1293,7 @@
+ 	    Theta_deg=Math.toDegrees(h.get_Theta()); 
+             h.set_Phi(Phi_deg);
+             h.set_Theta(Theta_deg);
++		h.set_path(computePathFromHelix(h, 30.0, 70.0));
+             
+ 	    return h;
+ 

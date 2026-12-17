@@ -1,0 +1,40 @@
+{
+  "baseline_reference_sha256": "c70b1d30b2893af9f258fb5d0fea46e172c27001393c132afea91835f1f35d95",
+  "baseline_t2_width_ns": 10,
+  "calibration_timezone": "America/New_York",
+  "ccdb_variation": "rgl_spring2025",
+  "execution_arm": "Corrected",
+  "input_hipo": "/path/to/Run_022522/rec_clas_022522.evio.00000-00009.NoDup400K.hipo",
+  "iterations_per_branch": 5,
+  "missing_t0_policy": "retain_fresh_clone",
+  "models": [
+    "GAUSSIAN_PSF",
+    "GAUSSIAN_DIRECT",
+    "CAUCHY"
+  ],
+  "name": "AHDC_Test6_200K_Corrected_T0_75P40_v1",
+  "native_parallel_branches": 3,
+  "production_time_literal": "09/11/2026-10:00:00",
+  "records": 200000,
+  "residual_mode": "ordinary",
+  "results_zip": "AHDC_Test6_200K_Corrected_T0_75P40_v1_Results.zip",
+  "run": 22522,
+  "runtime": {
+    "ccdb": "/cvmfs/jlab.opensciencegrid.org/hallb/clas12/sw/almalinux9-gcc11/local/ccdb/1.99.7/bin/ccdb",
+    "ccdb_sha256": "321bbd29fe15e4cdf8fce097218b5be923309b5231bde76c8414a53649393e74",
+    "ccdb_user": "amitabh",
+    "coatjava": "/scigroup/cvmfs/hallb/clas12/sw/noarch/clara/5.0.2_14.2.0/plugins/clas12",
+    "exporter": "/group/clas12/packages/local/bin/clas12-ccdb-mysql2sqlite.py",
+    "groovy_lib": "/cvmfs/jlab.opensciencegrid.org/hallb/clas12/sw/noarch/groovy/4.0.20/lib",
+    "input_hipo": "/path/to/Run_022522/rec_clas_022522.evio.00000-00009.NoDup400K.hipo",
+    "java": "/cvmfs/jlab.opensciencegrid.org/hallb/clas12/sw/almalinux9-gcc11/jdk/21.0.2/bin/java"
+  },
+  "schema_version": 1,
+  "setup_receipt": "/path/to/Run_022522/AHDC_Test6_200K_Offsets_v1_setup/Setup_Ready.json",
+  "source_bytes": null,
+  "source_records": null,
+  "t0_file": "inputs/T0(75P-40).txt",
+  "t0_label": "T0 (75P - 40)",
+  "t0_sha256": "15ce15802a8c64b14a899edc43b792176411e76fbc28f47895c593bd9cb74b96",
+  "work_directory": "/path/to/Run_022522/AHDC_Test6_200K_Corrected_T0_75P40_v1_work"
+}

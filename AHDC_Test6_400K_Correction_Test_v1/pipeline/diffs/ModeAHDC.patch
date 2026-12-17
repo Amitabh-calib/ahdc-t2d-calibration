@@ -1,0 +1,19 @@
+--- a/common-tools/clas-detector/src/main/java/org/jlab/detector/pulse/ModeAHDC.java
++++ b/common-tools/clas-detector/src/main/java/org/jlab/detector/pulse/ModeAHDC.java
+@@ -94,6 +94,7 @@
+         
+         //Check if the wf has sufficient length, if not it is invalid
+         if (p.numberOfBins >= this.nBaselineSamples+1){
++            adcOffset = 0;
+             
+             //The baseline is the average of the first few samples
+             for(int i=0; i<this.nBaselineSamples;i++){
+@@ -252,7 +253,7 @@
+             //Crossing the threshold before the peak
+             int binRise = -99;
+             float slopeRise = 0;
+-            for (int bin = 0; bin < p.binMax - 1; bin++){
++            for (int bin = 0; bin < p.binMax; bin++){
+                 if (p.samples[bin] < threshold && p.samples[bin+1] >= threshold && p.samples[bin+1] < ADC_LIMIT) {
+                     binRise = bin; //Here we keep only the last time the signal crosses the threshold
+                     slopeRise = p.samples[binRise+1] - p.samples[binRise];

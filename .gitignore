@@ -1,0 +1,13 @@
+*.hipo
+*.sqlite*
+*.jar
+*.class
+*.log
+*.zip
+*.csv
+*.tsv
+*.pyc
+__pycache__/
+*_work/
+.env*
+.DS_Store

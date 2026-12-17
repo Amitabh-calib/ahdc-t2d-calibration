@@ -1,0 +1,21 @@
+--- official-14.2.0/org/jlab/rec/ahdc/Hit/Hit.java
++++ test6-corrected/org/jlab/rec/ahdc/Hit/Hit.java
+@@ -81,16 +81,8 @@
+ 	// -1 if this is lower than arg0 
+ 	@Override
+ 	public int compareTo(Hit arg0) {
+-		if (this.superLayerId == arg0.superLayerId && this.layerId == arg0.layerId) { // same layer, so they have the same nbOfWires
+-			if (this.wireId == 1 && arg0.wireId == this.nbOfWires) {
+-				return 1;
+-			} 
+-			else if (this.wireId == this.nbOfWires && arg0.wireId == 1) {
+-				return -1;
+-			}
+-			else {
+-				return Integer.compare(this.wireId, arg0.wireId);
+-			}
++		if (this.superLayerId == arg0.superLayerId && this.layerId == arg0.layerId) {
++			return Integer.compare(this.wireId, arg0.wireId);
+ 		}
+ 		else {
+ 			int this_value = 10*this.superLayerId + this.layerId;

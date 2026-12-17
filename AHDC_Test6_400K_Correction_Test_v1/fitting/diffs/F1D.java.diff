@@ -1,0 +1,11 @@
+--- official/org/jlab/groot/math/F1D.java
++++ corrected/org/jlab/groot/math/F1D.java
+@@ -88,6 +88,8 @@
+         //funcString.replaceAll("x", "p");
+         String newString = funcString;
+         this.expressionVariables.clear();
++        this.userPars.clear();
++        this.setFitValid(false);
+         for(String par : params){
+             String  item = "[" + par + "]";
+             expressionVariables.add(par);

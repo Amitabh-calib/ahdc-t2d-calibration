@@ -1,0 +1,50 @@
+{
+  "meaning": "This finite catalog lists implemented checks, not every possible unknown bug.",
+  "modules": [
+    {
+      "file": "NativeReconstructionAudit.groovy",
+      "expected_ids": [
+        "AHDC_PATH_ANGLE_UNITS",
+        "AHDC_FALLBACK_ANGLE_UNITS",
+        "AHDC_HELIX_CHI2_OUTPUT",
+        "AHDC_HELIX_NEGATIVE_X_AXIS",
+        "AHDC_HIT_SORT_TRANSITIVITY",
+        "AHDC_LR_ANGLE_WRAP",
+        "AHDC_KALMAN_BATCH_EXCEPTION",
+        "AHDC_HALF_PI_CONSTANT",
+        "AHDC_GNN_SAME_STEREO_PAIRING",
+        "AHDC_GNN_PRECLUSTER_SIZE",
+        "AHDC_CLUSTER_PHI_WRAP",
+        "AHDC_PRECLUSTER_COMPARE_ANTISYMMETRY",
+        "AHDC_STRAGGLING_ENERGY_UNITS"
+      ]
+    },
+    {
+      "file": "NativeFittingAudit.groovy",
+      "expected_ids": [
+        "GROOT_FIXED_NDF",
+        "GROOT_WIDE_BOUND",
+        "GROOT_PSF_BIN_RANGE",
+        "GROOT_PSF_REUSE",
+        "GROOT_STALE_VALIDITY",
+        "GROOT_REPARSE_PARAMETERS",
+        "GROOT_MULTIPLY_LIMITS",
+        "GROOT_RETURNED_CHI2",
+        "GROOT_COPY_FIXED_PARAMETER",
+        "GROOT_SMALL_ERROR_CUTOFF",
+        "GROOT_QUIET_CONCURRENCY"
+      ]
+    },
+    {
+      "file": "NativePipelineAudit.groovy",
+      "expected_ids": [
+        "PIPE_PROJECTION_ALIAS",
+        "PIPE_PROJECTION_TRACK_ID",
+        "PIPE_MC_ID_FIELD",
+        "PIPE_WAVEFORM_BASELINE",
+        "PIPE_WAVEFORM_FINAL_RISE",
+        "PIPE_HIT_CALIBRATION_CONTROL"
+      ]
+    }
+  ]
+}

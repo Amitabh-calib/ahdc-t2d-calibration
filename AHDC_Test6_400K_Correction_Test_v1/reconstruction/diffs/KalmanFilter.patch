@@ -1,0 +1,10 @@
+--- official-14.2.0/org/jlab/rec/ahdc/KalmanFilter/KalmanFilter.java
++++ test6-corrected/org/jlab/rec/ahdc/KalmanFilter/KalmanFilter.java
+@@ -221,6 +221,7 @@
+ 			}//end of loop on track candidates
+ 		} catch (Exception e) {
+ 			LOGGER.log(Level.FINE, "Kalman Filter propagation failed...", e);
++			throw new IllegalStateException("Kalman Filter propagation failed; event output is incomplete.", e);
+ 		}
+ 	}
+ 	public void set_Niter(int Niter) {this.Niter = Niter;}

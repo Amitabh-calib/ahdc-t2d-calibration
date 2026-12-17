@@ -1,0 +1,41 @@
+--- a/reconstruction/alert/src/main/java/org/jlab/rec/alert/projections/TrackProjector.java
++++ b/reconstruction/alert/src/main/java/org/jlab/rec/alert/projections/TrackProjector.java
+@@ -102,15 +102,15 @@
+         
+         DataBank bank = event.getBank(track_bank_name);
+         int nt = bank.rows(); // number of tracks 
+-        TrackProjection projection = new TrackProjection();
+         for (int i = 0; i < nt; i++) {
++            TrackProjection projection = new TrackProjection();
+             double x = bank.getFloat("x", i);
+             double y = bank.getFloat("y", i);
+             double z = bank.getFloat("z", i);
+             double px = bank.getFloat("px", i);
+             double py = bank.getFloat("py", i);
+             double pz = bank.getFloat("pz", i);
+-            int id = nt + 1;//To be replaced by track id if it is added to the out bank
++            int id = bank.getInt("trackid", i);
+ 
+             int q = -1; //need the charge sign from tracking
+ 
+@@ -159,9 +159,9 @@
+         
+         DataBank bank = event.getBank(track_bank_name);
+         int nt = bank.rows(); // number of tracks 
+-        TrackProjection projection = new TrackProjection();
+ 
+         for (int i = 0; i < nt; i++) {
++            TrackProjection projection = new TrackProjection();
+ 
+             double x = bank.getFloat("vx", i);
+             double y = bank.getFloat("vy", i);
+@@ -169,7 +169,8 @@
+             double px = bank.getFloat("px", i);
+             double py = bank.getFloat("py", i);
+             double pz = bank.getFloat("pz", i);
+-            int id = bank.getShort("id", i);
++            // Zero-based MC::Particle row, following native TruthMatch mcindex.
++            int id = i;
+             //Put everything in MM
+             x = x * 10;
+             y = y * 10;

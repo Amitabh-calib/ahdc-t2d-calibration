@@ -1,0 +1,146 @@
+--- official/org/jlab/groot/fitter/DataFitter.java
++++ corrected/org/jlab/groot/fitter/DataFitter.java
+@@ -8,6 +8,8 @@
+ 
+ import java.io.ByteArrayOutputStream;
+ import java.io.PrintStream;
++import java.util.concurrent.locks.Lock;
++import java.util.concurrent.locks.ReentrantReadWriteLock;
+ import org.freehep.math.minuit.FunctionMinimum;
+ import org.freehep.math.minuit.MnMigrad;
+ import org.freehep.math.minuit.MnScan;
+@@ -27,6 +29,9 @@
+ public class DataFitter {
+     
+     public static Boolean FITPRINTOUT = true;
++    // Non-Q fits retain native parallel execution. Q temporarily redirects
++    // process streams, so it must be exclusive with all DataFitter calls.
++    private static final ReentrantReadWriteLock OUTPUT_LOCK = new ReentrantReadWriteLock(true);
+     
+     public DataFitter(){
+         
+@@ -34,22 +39,30 @@
+     
+     public static void fit(Func1D func, IDataSet  data, String options){
+         
+-        ByteArrayOutputStream pipeOut = new ByteArrayOutputStream();
+-        PrintStream  outStream = System.out;
+-        PrintStream  errStream = System.err;
+-        
+-        if(options.contains("Q")==true){
+-            DataFitter.FITPRINTOUT = false;
+-        } else {
+-            DataFitter.FITPRINTOUT = true;
++        final boolean quiet = options.contains("Q");
++        // ReentrantReadWriteLock cannot upgrade an existing read lock. A
++        // recursive Q call from an ordinary fit must fail before acquiring
++        // a lock or redirecting streams, rather than hang that caller.
++        if (quiet && OUTPUT_LOCK.getReadHoldCount() > 0
++                && !OUTPUT_LOCK.isWriteLockedByCurrentThread()) {
++            if (func != null) func.setFitValid(false);
++            throw new IllegalStateException(
++                    "Recursive Q fitting inside a non-Q DataFitter call is unsupported; "
++                    + "run the inner quiet fit separately or make the outer fit quiet.");
+         }
+-        
+-        if(DataFitter.FITPRINTOUT==false){
+-            PrintStream pipeStream = new PrintStream(pipeOut);
+-            System.setOut(pipeStream);
+-            System.setErr(pipeStream);
+-        }
++        final Lock outputLock = quiet ? OUTPUT_LOCK.writeLock() : OUTPUT_LOCK.readLock();
++        outputLock.lock();
++        PrintStream outStream = System.out;
++        PrintStream errStream = System.err;
++        PrintStream pipeStream = null;
+         try{
++            func.setFitValid(false);
++            DataFitter.FITPRINTOUT = !quiet;
++            if (quiet) {
++                pipeStream = new PrintStream(new ByteArrayOutputStream());
++                System.setOut(pipeStream);
++                System.setErr(pipeStream);
++            }
+ 	        FitterFunction funcFitter = new FitterFunction(func,
+ 	                data,options);
+ 	        
+@@ -62,8 +75,21 @@
+ 	            if(par.getStep()<0.0000000001){
+ 	                upar.fix(par.name());
+ 	            }
+-	            if(par.min()>-1e9&&par.max()<1e9){
+-	                upar.setLimits(par.name(), par.min(), par.max());
++	            if (par.isLimited()) {
++                    // Native PSF uses Double.MAX_VALUE for an open upper
++                    // width limit. Use Minuit's native one-sided transform;
++                    // a huge two-sided interval has unstable arithmetic.
++                    boolean lowerOpen = par.min() == -Double.MAX_VALUE
++                            || par.min() == Double.NEGATIVE_INFINITY;
++                    boolean upperOpen = par.max() == Double.MAX_VALUE
++                            || par.max() == Double.POSITIVE_INFINITY;
++                    if (!lowerOpen && !upperOpen) {
++                        upar.setLimits(par.name(), par.min(), par.max());
++                    } else if (!lowerOpen) {
++                        upar.setLowerLimit(par.name(), par.min());
++                    } else if (!upperOpen) {
++                        upar.setUpperLimit(par.name(), par.max());
++                    }
+ 	            }
+ 	        }
+ 	        
+@@ -82,7 +108,6 @@
+ 	        MnMigrad migrad = new MnMigrad(funcFitter, upar);
+ 	        
+ 	        FunctionMinimum min = migrad.minimize();
+-	        func.setFitValid(min.isValid());
+                 
+ 	        MnUserParameters userpar = min.userParameters();
+ 	        
+@@ -92,6 +117,15 @@
+ 	            par.setError(userpar.error(par.name()));
+ 	        }
+ 	        
++            // The last optimizer probe need not be the returned point.
++            // Evaluate the unchanged native objective at the returned values.
++            double[] returnedParameters = new double[npars];
++            for (int i = 0; i < npars; i++) {
++                returnedParameters[i] = func.getParameter(i);
++            }
++            funcFitter.valueOf(returnedParameters);
++            func.setFitValid(min.isValid());
++
+ 	        if(options.contains("V")==true){
+ 	            System.out.println(upar);
+ 	            System.err.println("******************");
+@@ -103,18 +137,21 @@
+ 	        
+ 	        System.out.println(funcFitter.getBenchmarkString());
+         }catch(Exception e){
+-	       e.printStackTrace();
+-	       if(DataFitter.FITPRINTOUT==false){
+-	            System.setOut(outStream);
+-	            System.setErr(errStream);
+-	        }
+-        }
+-        if(DataFitter.FITPRINTOUT==false){
+-            System.setOut(outStream);
+-            System.setErr(errStream);
++            if (func != null) func.setFitValid(false);
++            e.printStackTrace();
++        }finally{
++            try {
++                if (quiet) {
++                    System.setOut(outStream);
++                    System.setErr(errStream);
++                    if (pipeStream != null) pipeStream.close();
++                }
++            } finally {
++                outputLock.unlock();
++            }
+         }
+     }
+-    
++
+     public static void main(String[] args){
+         H1F  h1 = FunctionFactory.randomGausian(80, 0.1, 0.8, 8000, 0.6, 0.1);
+         H1F  h2 = FunctionFactory.randomGausian(80, 0.1, 0.8, 20000, 0.3, 0.05);

@@ -1,0 +1,17 @@
+--- official/org/jlab/groot/fitter/FitterFunction.java
++++ corrected/org/jlab/groot/fitter/FitterFunction.java
+@@ -110,8 +110,12 @@
+                 }
+             }
+         }
+-        int npars = function.getNPars();
+-        this.function.setNDF(ndf-npars);
++        int nfree = 0;
++        for (int i = 0; i < function.getNPars(); i++) {
++            // Match DataFitter's existing native fixed-parameter decision.
++            if (!(function.parameter(i).getStep() < 0.0000000001)) nfree++;
++        }
++        this.function.setNDF(ndf-nfree);
+         return chi2;
+     }
+     

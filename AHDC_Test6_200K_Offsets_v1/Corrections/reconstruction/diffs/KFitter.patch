@@ -1,0 +1,23 @@
+--- official-14.2.0/org/jlab/rec/ahdc/KalmanFilter/KFitter.java
++++ test6-corrected/org/jlab/rec/ahdc/KalmanFilter/KFitter.java
+@@ -70,8 +70,8 @@
+ 		double E  = Math.sqrt(p * p + mass * mass);
+ 		double dE = Math.abs(stepper.dEdx);
+ 
+-		double K           = 0.000307075;
+-		double sigma2_dE   = stepper.material.getDensity() * K * stepper.material.getZoverA() / beta2 * tmax * s / 10 * (1.0 - beta2 / 2) * 1000 * 1000;//in MeV^2
++		double K           = 0.307075; // MeV cm^2/g, consistent with tmax in MeV
++		double sigma2_dE   = stepper.material.getDensity() * K * stepper.material.getZoverA() / beta2 * tmax * s / 10 * (1.0 - beta2 / 2);//in MeV^2
+ 		double dp_prim_ddE = (E + dE) / Math.sqrt((E + dE) * (E + dE) - mass * mass);
+ 		double sigma2_px   = Math.pow(px / p, 2) * Math.pow(dp_prim_ddE, 2) * sigma2_dE;
+ 		double sigma2_py   = Math.pow(py / p, 2) * Math.pow(dp_prim_ddE, 2) * sigma2_dE;
+@@ -132,7 +132,8 @@
+ 		double phiB = Math.atan2(B.y(), B.x());
+ 		//double phiA = Math.atan2(A.y(), A.x());
+ 
+-		return Math.signum(phiC - phiB)*Math.abs(hit.getDoca()-line.length());
++		double dPhi = Math.atan2(Math.sin(phiC - phiB), Math.cos(phiC - phiB));
++		return Math.signum(dPhi)*Math.abs(hit.getDoca()-line.length());
+ 	}
+ 
+     public void ResetErrorCovariance(final RealMatrix initialErrorCovariance){

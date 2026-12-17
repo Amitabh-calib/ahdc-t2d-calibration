@@ -1,0 +1,11 @@
+--- official-14.2.0/org/jlab/rec/ahdc/AHDCCluster/AHDCCluster.java
++++ test6-corrected/org/jlab/rec/ahdc/AHDCCluster/AHDCCluster.java
+@@ -64,7 +64,7 @@
+ 		double Zref = end1.z();
+ 		double StereoAnglep = stereoTwistFromLine(line1);
+ 		double StereoAngleo = stereoTwistFromLine(line2);
+-		this._Z      = ((precluster.get_Phi() - other_precluster.get_Phi()) / (StereoAnglep - StereoAngleo)) * DeltaZ + Zref;
++		this._Z      = (wrapPi(precluster.get_Phi() - other_precluster.get_Phi()) / (StereoAnglep - StereoAngleo)) * DeltaZ + Zref;
+ 
+ 		double x1     = -precluster.get_Radius() * Math.sin(precluster.get_Phi());
+ 		double y1     = -precluster.get_Radius() * Math.cos(precluster.get_Phi());

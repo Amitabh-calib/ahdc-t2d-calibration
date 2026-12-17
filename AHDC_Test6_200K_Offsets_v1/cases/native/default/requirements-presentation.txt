@@ -1,0 +1,5 @@
+# Presentation only; the runner never installs or upgrades packages implicitly.
+# Existing farm Python may already provide these. Native fitting uses GROOT.
+numpy>=1.23,<3
+matplotlib>=3.5,<4
+reportlab>=4,<5

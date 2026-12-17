@@ -1,0 +1,21 @@
+--- official/org/jlab/groot/math/UserParameter.java
++++ corrected/org/jlab/groot/math/UserParameter.java
+@@ -46,6 +46,7 @@
+         pMin   = min;
+         pMax   = max;
+         pError = 0.0;
++        isRangeLimited = true;
+     }
+     
+     public void setStep(double step){ this.pStep = step;}
+@@ -64,8 +65,8 @@
+     {
+         double range  = Math.abs(pMax-pMin);
+         double median = pMin + Math.abs(pMax-pMin)/2.;
+-        double pMin = median - range*factor;
+-        double pMax = median + range*factor;
++        this.pMin = median - range*factor;
++        this.pMax = median + range*factor;
+     }
+     
+     public void set(double value, double min, double max){

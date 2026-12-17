@@ -1,0 +1,23 @@
+--- official/org/jlab/groot/fitter/ParallelSliceFitter.java
++++ corrected/org/jlab/groot/fitter/ParallelSliceFitter.java
+@@ -272,8 +272,8 @@
+ 	public void setBinRange(int min, int max) {
+ 		this.minBin = min;
+ 		this.maxBin = max;
+-		this.autorangemin = false;
+-		this.autorangemax = false;
++		this.autorangeminbin = false;
++		this.autorangemaxbin = false;
+ 	}
+ 
+ 	public double getMaxChiSquare() {
+@@ -370,6 +370,9 @@
+ 	}
+ 
+ 	private void fit() {
++		// Each completed invocation owns a new collection of jobs and results.
++		threads.clear();
++		fitResults.clear();
+ 		List<Callable<Object>> taskList = new ArrayList<Callable<Object>>(slices.size());
+ 		ArrayList<Future<Object>> tasks = new ArrayList<Future<Object>>();
+ 		for (int i = 0; i < slices.size(); i++) {

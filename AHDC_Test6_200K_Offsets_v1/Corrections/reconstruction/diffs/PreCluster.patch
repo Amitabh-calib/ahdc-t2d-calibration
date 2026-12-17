@@ -1,0 +1,16 @@
+--- official-14.2.0/org/jlab/rec/ahdc/PreCluster/PreCluster.java
++++ test6-corrected/org/jlab/rec/ahdc/PreCluster/PreCluster.java
+@@ -45,11 +45,8 @@
+ 	}
+ 
+ 	public int compareTo(PreCluster arg0) {
+-		if ((this.get_Radius() > arg0.get_Radius()) || (this.get_Radius() == arg0.get_Radius() && this.get_Phi() > arg0.get_Phi())) {
+-			return 1;
+-		} else {
+-			return 0;
+-		}
++		int radiusOrder = Double.compare(this.get_Radius(), arg0.get_Radius());
++		return radiusOrder != 0 ? radiusOrder : Double.compare(this.get_Phi(), arg0.get_Phi());
+ 	}
+ 
+ 	double mod(double a, double b) {
